@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
   BookOpen,
   X,
+  Menu,
   ArrowUp,
 } from "lucide-react";
 
@@ -1023,6 +1024,11 @@ const CottageSVG = () => (
   </svg>
 );
 
+const cottageName = (cottage) => {
+  const short = cottage.name.replace(/ Cottage$/, "");
+  return `${cottage.number} \u2013 ${short}`;
+};
+
 const CottageCard = ({ cottage, isExpanded, onToggle, scrollContainerRef }) => {
   const contentRef = useRef(null);
 
@@ -1034,13 +1040,34 @@ const CottageCard = ({ cottage, isExpanded, onToggle, scrollContainerRef }) => {
       {/* Header - Always visible, clickable */}
       <button
         onClick={onToggle}
-        className="w-full p-6 text-left transition-colors duration-200"
+        className="w-full p-4 md:p-6 text-left transition-colors duration-200"
         style={{ borderBottom: "1px solid #BAC8B1" }}
         onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f4f7f2"}
         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
       >
-        <div className="flex items-center gap-6">
-          {/* Cottage drawing - larger when collapsed, small when expanded */}
+        {/* MOBILE: icon stacked above name */}
+        <div className="flex flex-col items-center gap-3 md:hidden">
+          <div className="flex-shrink-0 flex flex-col items-center transition-all duration-300"
+            style={{ width: isExpanded ? 48 : 80 }}>
+            <div style={{ color: "#404E3B", width: "100%", height: "auto" }}>
+              <CottageSVG />
+            </div>
+          </div>
+          <div className="text-center w-full">
+            <h3 className="font-serif font-bold" style={{ color: "#404E3B", fontSize: isExpanded ? "1rem" : "1.15rem" }}>
+              {cottageName(cottage)}
+            </h3>
+            {!isExpanded && (
+              <p className="text-xs mt-1" style={{ color: "#6C8480" }}>{cottage.address}</p>
+            )}
+          </div>
+          <div style={{ color: "#7B9669" }}>
+            {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+          </div>
+        </div>
+
+        {/* DESKTOP: icon left, name right */}
+        <div className="hidden md:flex items-center gap-6">
           <div className="flex-shrink-0 flex flex-col items-center transition-all duration-300"
             style={{ width: isExpanded ? 64 : 160 }}>
             <div style={{ color: "#404E3B", width: "100%", height: "auto" }}>
@@ -1050,21 +1077,14 @@ const CottageCard = ({ cottage, isExpanded, onToggle, scrollContainerRef }) => {
               <p className="text-xs mt-1" style={{ color: "#6C8480" }}>{cottage.year}</p>
             )}
           </div>
-
-          {/* Cottage info - vertically centered */}
           <div className="flex-grow min-w-0">
             <h3 className="font-serif font-bold" style={{ color: "#404E3B", fontSize: isExpanded ? "1.1rem" : "1.4rem" }}>
-              Cottage {cottage.number}
+              {cottageName(cottage)}
             </h3>
-            <p className="font-serif" style={{ color: "#7B9669", fontSize: isExpanded ? "0.95rem" : "1.1rem" }}>
-              {cottage.name}
-            </p>
             {!isExpanded && (
               <p className="text-xs mt-2" style={{ color: "#6C8480" }}>{cottage.address}</p>
             )}
           </div>
-
-          {/* Chevron */}
           <div className="flex-shrink-0" style={{ color: "#7B9669" }}>
             {isExpanded ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
           </div>
@@ -1197,13 +1217,13 @@ const CottageCard = ({ cottage, isExpanded, onToggle, scrollContainerRef }) => {
   );
 };
 
-const SearchResults = ({ searchQuery, results }) => {
+const SearchResults = ({ searchQuery, results, onCottageClick }) => {
   if (!searchQuery) return null;
 
   if (results.length === 0) {
     return (
       <div className="p-8 text-center">
-        <p className="text-gray-600">No results found for "{searchQuery}"</p>
+        <p className="text-gray-600">No results found for &ldquo;{searchQuery}&rdquo;</p>
       </div>
     );
   }
@@ -1214,18 +1234,24 @@ const SearchResults = ({ searchQuery, results }) => {
         <div key={idx} className="p-4 bg-white hover:bg-stone-50 transition-colors">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-bold text-gray-900">
+              <p className="font-semibold text-gray-900">
                 {result.person.first} {result.person.last}
               </p>
-              <p className="text-sm text-green-700 font-serif">{result.cottage.name}</p>
-              <p className="text-xs text-gray-600">Cottage {result.cottage.number}</p>
+              <button
+                onClick={() => onCottageClick(result.cottage.number)}
+                className="text-sm font-serif hover:underline text-left"
+                style={{ color: "#7B9669" }}
+              >
+                {cottageName(result.cottage)}
+              </button>
             </div>
             <div className="text-right text-xs text-gray-600 space-y-1">
               {result.person.email && (
                 <p>
                   <a
                     href={`mailto:${result.person.email}`}
-                    className="text-green-700 hover:underline block"
+                    className="hover:underline block"
+                    style={{ color: "#404E3B" }}
                   >
                     {result.person.email}
                   </a>
@@ -1233,7 +1259,7 @@ const SearchResults = ({ searchQuery, results }) => {
               )}
               {result.person.phone && (
                 <p>
-                  <a href={`tel:${result.person.phone}`} className="text-green-700 hover:underline block">
+                  <a href={`tel:${result.person.phone}`} className="hover:underline block" style={{ color: "#404E3B" }}>
                     {result.person.phone}
                   </a>
                 </p>
@@ -1245,6 +1271,47 @@ const SearchResults = ({ searchQuery, results }) => {
     </div>
   );
 };
+
+const StaffCard = ({ staff }) => (
+  <div className="bg-white p-4 rounded border border-stone-200">
+    <p className="font-bold text-gray-800">{staff.role}</p>
+    <p className="text-gray-700">
+      {staff.first} {staff.last}
+    </p>
+    <div className="mt-2 space-y-1 text-xs text-gray-600">
+      {staff.email && (
+        <p className="flex items-center gap-2">
+          <Mail size={14} className="flex-shrink-0 text-green-700" />
+          <a href={`mailto:${staff.email}`} className="text-green-700 hover:underline break-all">
+            {staff.email}
+          </a>
+        </p>
+      )}
+      {staff.phone && (
+        <p className="flex items-center gap-2">
+          <Phone size={14} className="flex-shrink-0 text-green-700" />
+          <a href={`tel:${staff.phone}`} className="text-green-700 hover:underline">
+            {staff.phone}
+          </a>
+        </p>
+      )}
+      {staff.cell && (
+        <p className="flex items-center gap-2">
+          <Phone size={14} className="flex-shrink-0 text-green-700" />
+          <a href={`tel:${staff.cell}`} className="text-green-700 hover:underline">
+            {staff.cell} (cell)
+          </a>
+        </p>
+      )}
+      {staff.address && (
+        <p className="flex items-start gap-2">
+          <MapPin size={14} className="flex-shrink-0 text-green-700 mt-0.5" />
+          <span>{staff.address}</span>
+        </p>
+      )}
+    </div>
+  </div>
+);
 
 const StaffSection = () => (
   <div className="space-y-8">
@@ -1265,49 +1332,22 @@ const StaffSection = () => (
       </div>
     </div>
 
+    {/* Board of Directors */}
+    <div>
+      <h2 className="font-serif text-2xl font-bold text-gray-800 mb-4">Board of Directors</h2>
+      <div className="space-y-4">
+        {ASSOCIATION_STAFF.filter(s => ["President", "Treasurer", "Secretary"].includes(s.role)).map((staff, idx) => (
+          <StaffCard key={idx} staff={staff} />
+        ))}
+      </div>
+    </div>
+
     {/* Staff */}
     <div>
-      <h2 className="font-serif text-2xl font-bold text-gray-800 mb-4">Staff & Leadership</h2>
+      <h2 className="font-serif text-2xl font-bold text-gray-800 mb-4">Staff</h2>
       <div className="space-y-4">
-        {ASSOCIATION_STAFF.map((staff, idx) => (
-          <div key={idx} className="bg-white p-4 rounded border border-stone-200">
-            <p className="font-bold text-gray-800">{staff.role}</p>
-            <p className="text-gray-700">
-              {staff.first} {staff.last}
-            </p>
-            <div className="mt-2 space-y-1 text-xs text-gray-600">
-              {staff.email && (
-                <p className="flex items-center gap-2">
-                  <Mail size={14} className="flex-shrink-0 text-green-700" />
-                  <a href={`mailto:${staff.email}`} className="text-green-700 hover:underline break-all">
-                    {staff.email}
-                  </a>
-                </p>
-              )}
-              {staff.phone && (
-                <p className="flex items-center gap-2">
-                  <Phone size={14} className="flex-shrink-0 text-green-700" />
-                  <a href={`tel:${staff.phone}`} className="text-green-700 hover:underline">
-                    {staff.phone}
-                  </a>
-                </p>
-              )}
-              {staff.cell && (
-                <p className="flex items-center gap-2">
-                  <Phone size={14} className="flex-shrink-0 text-green-700" />
-                  <a href={`tel:${staff.cell}`} className="text-green-700 hover:underline">
-                    {staff.cell} (cell)
-                  </a>
-                </p>
-              )}
-              {staff.address && (
-                <p className="flex items-start gap-2">
-                  <MapPin size={14} className="flex-shrink-0 text-green-700 mt-0.5" />
-                  <span>{staff.address}</span>
-                </p>
-              )}
-            </div>
-          </div>
+        {ASSOCIATION_STAFF.filter(s => !["President", "Treasurer", "Secretary"].includes(s.role)).map((staff, idx) => (
+          <StaffCard key={idx} staff={staff} />
         ))}
       </div>
     </div>
@@ -1539,15 +1579,41 @@ export default function PinewoodsDirectory() {
     }
   };
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isSearching = searchQuery.trim().length > 0;
+
+  const navItems = [
+    { id: "cottages", label: "Cottages", icon: Home },
+    { id: "staff", label: "Staff & Leadership", icon: Users },
+    { id: "dining", label: "Dining Hall", icon: UtensilsCrossed },
+    { id: "local", label: "Local Info", icon: Shield },
+  ];
+
+  const navigateToCottage = (cottageNumber) => {
+    setSearchQuery("");
+    setActiveSection("cottages");
+    setExpandedCottages((prev) => ({ ...prev, [cottageNumber]: true }));
+    // Scroll to cottage after a brief delay for render
+    setTimeout(() => {
+      const el = document.getElementById(`cottage-${cottageNumber}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  };
 
   return (
     <div className="flex flex-col h-screen" style={{ backgroundColor: "#f4f7f2" }}>
       {/* Header */}
       <header className="shadow-lg sticky top-0 z-10" style={{ backgroundColor: "#404E3B", color: "#E6E6E6" }}>
         <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="mb-4">
-            <h1 className="font-serif text-3xl font-bold">Pinewoods Association</h1>
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="font-serif text-2xl md:text-3xl font-bold">Pinewoods Association</h1>
+            {/* Hamburger - mobile only */}
+            <button
+              className="md:hidden p-2 hover:bg-white/10 rounded"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
           </div>
 
           {/* Search Bar */}
@@ -1572,18 +1638,13 @@ export default function PinewoodsDirectory() {
             </div>
           </div>
 
-          {/* Navigation - always visible, horizontal scroll on small screens */}
-          <nav className="flex gap-6 text-sm font-serif overflow-x-auto whitespace-nowrap pb-1" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
-            {[
-              { id: "cottages", label: "Cottages", icon: Home },
-              { id: "staff", label: "Staff & Leadership", icon: Users },
-              { id: "dining", label: "Dining Hall", icon: UtensilsCrossed },
-              { id: "local", label: "Local Info", icon: Shield },
-            ].map(({ id, label, icon: Icon }) => (
+          {/* Navigation - Desktop: horizontal tabs */}
+          <nav className="hidden md:flex gap-6 text-sm font-serif">
+            {navItems.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setActiveSection(id)}
-                className={`pb-2 border-b-2 transition-colors flex items-center gap-2 flex-shrink-0 ${
+                className={`pb-2 border-b-2 transition-colors flex items-center gap-2 ${
                   activeSection === id && !isSearching
                     ? "border-white text-white"
                     : "border-transparent text-stone-300 hover:text-white"
@@ -1594,6 +1655,26 @@ export default function PinewoodsDirectory() {
               </button>
             ))}
           </nav>
+
+          {/* Navigation - Mobile: dropdown */}
+          {mobileMenuOpen && (
+            <nav className="md:hidden flex flex-col gap-2 pt-3 pb-1" style={{ borderTop: "1px solid #6C8480" }}>
+              {navItems.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  onClick={() => { setActiveSection(id); setMobileMenuOpen(false); }}
+                  className={`flex items-center gap-2 px-4 py-2 rounded text-sm transition-colors ${
+                    activeSection === id && !isSearching
+                      ? "bg-white/10 text-white"
+                      : "text-stone-300 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon size={18} />
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
         </div>
       </header>
 
@@ -1609,7 +1690,7 @@ export default function PinewoodsDirectory() {
               <h2 className="font-serif text-2xl font-bold text-gray-800 mb-4">
                 Search Results ({searchResults.length})
               </h2>
-              <SearchResults searchQuery={searchQuery} results={searchResults} />
+              <SearchResults searchQuery={searchQuery} results={searchResults} onCottageClick={navigateToCottage} />
             </div>
           )}
 
@@ -1621,13 +1702,14 @@ export default function PinewoodsDirectory() {
               </h2>
               <div className="bg-white rounded-lg shadow-sm overflow-hidden border" style={{ borderColor: "#BAC8B1" }}>
                 {COTTAGES.map((cottage) => (
-                  <CottageCard
-                    key={cottage.number}
-                    cottage={cottage}
-                    isExpanded={expandedCottages[cottage.number] || false}
-                    onToggle={() => toggleCottage(cottage.number)}
-                    scrollContainerRef={contentRef}
-                  />
+                  <div key={cottage.number} id={`cottage-${cottage.number}`}>
+                    <CottageCard
+                      cottage={cottage}
+                      isExpanded={expandedCottages[cottage.number] || false}
+                      onToggle={() => toggleCottage(cottage.number)}
+                      scrollContainerRef={contentRef}
+                    />
+                  </div>
                 ))}
               </div>
             </div>
