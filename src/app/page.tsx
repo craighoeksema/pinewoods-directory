@@ -1,7 +1,12 @@
 "use client";
 
+import PasswordGate from "@/components/PasswordGate";
 import PinewoodsDirectory from "@/components/PinewoodsDirectory";
 
 export default function Home() {
-  return <PinewoodsDirectory />;
+  return (
+    <PasswordGate>
+      <PinewoodsDirectory />
+    </PasswordGate>
+  );
 }
