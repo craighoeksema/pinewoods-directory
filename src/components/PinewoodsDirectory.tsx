@@ -17,6 +17,23 @@ import {
   ArrowUp,
 } from "lucide-react";
 
+// InitialsAvatar component
+const InitialsAvatar = ({ first, last, size = 40 }) => {
+  const initials = `${(first || "")[0] || ""}${(last || "")[0] || ""}`.toUpperCase();
+  // Generate a consistent color from the name
+  const colors = ["#7B9669", "#6C8480", "#8B7355", "#5C7A4F", "#4A6741", "#7A8B6F", "#6B8E7B", "#8C7B6B"];
+  const hash = (first + last).split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const bg = colors[hash % colors.length];
+  return (
+    <div
+      className="rounded-full flex items-center justify-center flex-shrink-0 font-semibold text-white select-none"
+      style={{ width: size, height: size, backgroundColor: bg, fontSize: size * 0.38 }}
+    >
+      {initials}
+    </div>
+  );
+};
+
 // Data embedded directly in component
 const COTTAGES = [
   {
@@ -107,7 +124,7 @@ const COTTAGES = [
         children: [
           { first: "Otto", last: "James Geupel", relation: "Son", email: "otto@geupel.org" },
           { first: "Georgia", last: "Elise Geupel", relation: "Daughter" },
-          { first: "Felix", last: "Carl Geupel", relation: "Son" },
+          { first: "Felix", last: "Carl Geupel", relation: "Son", dob: "2005" },
         ],
       },
     ],
@@ -295,7 +312,7 @@ const COTTAGES = [
           address: "465 Miranda Road, Pittsburgh, PA 15241",
         },
         spouse: { first: "Angela", last: "Foster" },
-        children: [{ first: "Catherine Joy", last: "Foster", relation: "Daughter" }],
+        children: [{ first: "Catherine Joy", last: "Foster", relation: "Daughter", dob: "2013" }],
       },
       {
         primary: {
@@ -1113,8 +1130,8 @@ const CottageCard = ({ cottage, isExpanded, onToggle, scrollContainerRef }) => {
           <div className="space-y-4">
             {cottage.households.map((household, idx) => (
               <div key={idx} className="bg-white p-4 rounded-lg" style={{ border: "1px solid #BAC8B1" }}>
-                {/* Household names - partners displayed equally */}
-                <div className="mb-3 pb-3" style={{ borderBottom: "1px solid #E6E6E6" }}>
+                {/* Household header with names and address */}
+                <div className="mb-4 pb-4" style={{ borderBottom: "1px solid #E6E6E6" }}>
                   <p className="font-semibold text-gray-900">
                     {household.primary.first} {household.primary.last}
                     {household.spouse && (
@@ -1124,90 +1141,137 @@ const CottageCard = ({ cottage, isExpanded, onToggle, scrollContainerRef }) => {
                       </span>
                     )}
                   </p>
-                </div>
-
-                {/* Contact info - show both partners' details side by side on larger screens */}
-                <div className="text-xs text-gray-600 space-y-1 mb-3 pb-3" style={{ borderBottom: "1px solid #f0f0f0" }}>
-                  {/* Primary contact */}
-                  {household.primary.email && (
-                    <p className="flex items-center gap-2">
-                      <Mail size={14} className="flex-shrink-0" style={{ color: "#7B9669" }} />
+                  {household.primary.address && (
+                    <p className="text-xs mt-1" style={{ color: "#6C8480" }}>{household.primary.address}</p>
+                  )}
+                  {/* Contact info inline below header */}
+                  <div className="flex flex-wrap gap-3 mt-2 text-xs">
+                    {household.primary.email && (
                       <a
                         href={`mailto:${household.primary.email}`}
-                        className="hover:underline break-all"
+                        className="hover:underline"
                         style={{ color: "#404E3B" }}
                       >
                         {household.primary.email}
                       </a>
-                    </p>
-                  )}
-                  {household.spouse && household.spouse.email && household.spouse.email !== household.primary.email && (
-                    <p className="flex items-center gap-2">
-                      <Mail size={14} className="flex-shrink-0" style={{ color: "#7B9669" }} />
-                      <a
-                        href={`mailto:${household.spouse.email}`}
-                        className="hover:underline break-all"
-                        style={{ color: "#404E3B" }}
-                      >
-                        {household.spouse.email}
-                      </a>
-                    </p>
-                  )}
-                  {household.primary.phone && (
-                    <p className="flex items-center gap-2">
-                      <Phone size={14} className="flex-shrink-0" style={{ color: "#7B9669" }} />
+                    )}
+                    {household.primary.phone && (
                       <a href={`tel:${household.primary.phone}`} className="hover:underline" style={{ color: "#404E3B" }}>
                         {household.primary.phone}
                       </a>
-                    </p>
-                  )}
-                  {household.spouse && household.spouse.phone && household.spouse.phone !== household.primary.phone && (
-                    <p className="flex items-center gap-2">
-                      <Phone size={14} className="flex-shrink-0" style={{ color: "#7B9669" }} />
-                      <a href={`tel:${household.spouse.phone}`} className="hover:underline" style={{ color: "#404E3B" }}>
-                        {household.spouse.phone}
-                      </a>
-                    </p>
-                  )}
-                  {household.primary.address && (
-                    <p className="flex items-start gap-2">
-                      <MapPin size={14} className="flex-shrink-0 mt-0.5" style={{ color: "#7B9669" }} />
-                      <span>{household.primary.address}</span>
-                    </p>
-                  )}
+                    )}
+                  </div>
                 </div>
 
-                {/* Children */}
-                {household.children && household.children.length > 0 && (
-                  <div className="space-y-2 ml-1">
-                    {household.children.map((child, cidx) => (
-                      <div key={cidx} className="text-sm">
-                        <p className="text-gray-800">
-                          {child.first} {child.last}
-                          <span className="text-xs ml-1.5" style={{ color: "#6C8480" }}>({child.relation})</span>
-                        </p>
-                        <div className="flex flex-wrap gap-x-4 gap-y-0.5 ml-0 mt-0.5">
-                          {child.email && (
-                            <p className="text-xs text-gray-600 flex items-center gap-1.5">
-                              <Mail size={11} className="flex-shrink-0" style={{ color: "#7B9669" }} />
-                              <a href={`mailto:${child.email}`} className="hover:underline break-all" style={{ color: "#404E3B" }}>
-                                {child.email}
-                              </a>
-                            </p>
+                {/* Individual household members */}
+                <div className="space-y-3">
+                  {/* Primary person */}
+                  <div className="flex items-start gap-3">
+                    <InitialsAvatar first={household.primary.first} last={household.primary.last} size={40} />
+                    <div className="flex-grow min-w-0 pt-1">
+                      <button
+                        className="font-semibold text-gray-900 cursor-pointer hover:underline text-left"
+                        style={{ color: "#404E3B" }}
+                      >
+                        {household.primary.first} {household.primary.last}
+                      </button>
+                      {household.primary.dob && (
+                        <p className="text-xs mt-0.5" style={{ color: "#6C8480" }}>b. {household.primary.dob}</p>
+                      )}
+                      <div className="flex flex-wrap gap-3 mt-2 text-xs md:flex-row flex-col">
+                        {household.primary.email && (
+                          <a
+                            href={`mailto:${household.primary.email}`}
+                            className="hover:underline"
+                            style={{ color: "#404E3B" }}
+                          >
+                            {household.primary.email}
+                          </a>
+                        )}
+                        {household.primary.phone && (
+                          <a href={`tel:${household.primary.phone}`} className="hover:underline" style={{ color: "#404E3B" }}>
+                            {household.primary.phone}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Spouse */}
+                  {household.spouse && (
+                    <div className="flex items-start gap-3">
+                      <InitialsAvatar first={household.spouse.first} last={household.spouse.last} size={40} />
+                      <div className="flex-grow min-w-0 pt-1">
+                        <button
+                          className="font-semibold text-gray-900 cursor-pointer hover:underline text-left"
+                          style={{ color: "#404E3B" }}
+                        >
+                          {household.spouse.first} {household.spouse.last}
+                        </button>
+                        {household.spouse.dob && (
+                          <p className="text-xs mt-0.5" style={{ color: "#6C8480" }}>b. {household.spouse.dob}</p>
+                        )}
+                        <div className="flex flex-wrap gap-3 mt-2 text-xs md:flex-row flex-col">
+                          {household.spouse.email && household.spouse.email !== household.primary.email && (
+                            <a
+                              href={`mailto:${household.spouse.email}`}
+                              className="hover:underline"
+                              style={{ color: "#404E3B" }}
+                            >
+                              {household.spouse.email}
+                            </a>
                           )}
-                          {child.phone && (
-                            <p className="text-xs text-gray-600 flex items-center gap-1.5">
-                              <Phone size={11} className="flex-shrink-0" style={{ color: "#7B9669" }} />
-                              <a href={`tel:${child.phone}`} className="hover:underline" style={{ color: "#404E3B" }}>
-                                {child.phone}
-                              </a>
-                            </p>
+                          {household.spouse.phone && household.spouse.phone !== household.primary.phone && (
+                            <a href={`tel:${household.spouse.phone}`} className="hover:underline" style={{ color: "#404E3B" }}>
+                              {household.spouse.phone}
+                            </a>
                           )}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    </div>
+                  )}
+
+                  {/* Children */}
+                  {household.children && household.children.length > 0 && (
+                    <div className="space-y-3 ml-2 pt-2" style={{ borderTop: "1px solid #f0f0f0" }}>
+                      {household.children.map((child, cidx) => (
+                        <div key={cidx} className="flex items-start gap-3">
+                          <InitialsAvatar first={child.first} last={child.last} size={40} />
+                          <div className="flex-grow min-w-0 pt-1">
+                            <div className="flex items-baseline gap-2 flex-wrap">
+                              <button
+                                className="font-semibold text-gray-900 cursor-pointer hover:underline"
+                                style={{ color: "#404E3B" }}
+                              >
+                                {child.first} {child.last}
+                              </button>
+                              <span className="text-xs" style={{ color: "#6C8480" }}>({child.relation})</span>
+                              {child.dob && (
+                                <span className="text-xs" style={{ color: "#6C8480" }}>b. {child.dob}</span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-3 mt-2 text-xs md:flex-row flex-col">
+                              {child.email && (
+                                <a
+                                  href={`mailto:${child.email}`}
+                                  className="hover:underline"
+                                  style={{ color: "#404E3B" }}
+                                >
+                                  {child.email}
+                                </a>
+                              )}
+                              {child.phone && (
+                                <a href={`tel:${child.phone}`} className="hover:underline" style={{ color: "#404E3B" }}>
+                                  {child.phone}
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -1312,6 +1376,100 @@ const StaffCard = ({ staff }) => (
     </div>
   </div>
 );
+
+const FamilyTreeSection = () => {
+  const [expandedCottagesTree, setExpandedCottagesTree] = useState({});
+
+  const toggleCottageTree = (cottageNumber) => {
+    setExpandedCottagesTree((prev) => ({
+      ...prev,
+      [cottageNumber]: !prev[cottageNumber],
+    }));
+  };
+
+  return (
+    <div className="space-y-6">
+      {COTTAGES.map((cottage) => (
+        <div key={cottage.number} className="bg-white rounded-lg border overflow-hidden" style={{ borderColor: "#BAC8B1" }}>
+          {/* Cottage header */}
+          <button
+            onClick={() => toggleCottageTree(cottage.number)}
+            className="w-full p-4 text-left font-semibold text-gray-900 flex items-center justify-between hover:bg-stone-50 transition-colors"
+            style={{ color: "#404E3B" }}
+          >
+            <span className="font-serif">{cottageName(cottage)}</span>
+            {expandedCottagesTree[cottage.number] ? <ChevronUp size={20} style={{ color: "#7B9669" }} /> : <ChevronDown size={20} style={{ color: "#7B9669" }} />}
+          </button>
+
+          {/* Family tree content */}
+          {expandedCottagesTree[cottage.number] && (
+            <div className="p-4 bg-stone-50" style={{ borderTop: "1px solid #BAC8B1" }}>
+              <div className="space-y-6">
+                {cottage.households.map((household, hIdx) => (
+                  <div key={hIdx} className="space-y-2">
+                    {/* Parent(s) */}
+                    <div className="flex items-start gap-3">
+                      <InitialsAvatar first={household.primary.first} last={household.primary.last} size={32} />
+                      <div className="pt-0.5">
+                        <button className="font-semibold text-gray-900 hover:underline text-sm" style={{ color: "#404E3B" }}>
+                          {household.primary.first} {household.primary.last}
+                        </button>
+                        {household.primary.dob && (
+                          <p className="text-xs" style={{ color: "#6C8480" }}>b. {household.primary.dob}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {household.spouse && (
+                      <div className="flex items-start gap-3">
+                        <InitialsAvatar first={household.spouse.first} last={household.spouse.last} size={32} />
+                        <div className="pt-0.5">
+                          <button className="font-semibold text-gray-900 hover:underline text-sm" style={{ color: "#404E3B" }}>
+                            {household.spouse.first} {household.spouse.last}
+                          </button>
+                          {household.spouse.dob && (
+                            <p className="text-xs" style={{ color: "#6C8480" }}>b. {household.spouse.dob}</p>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Children - indented */}
+                    {household.children && household.children.length > 0 && (
+                      <div className="ml-6 space-y-2 mt-2">
+                        {household.children.map((child, cIdx) => (
+                          <div key={cIdx} className="flex items-start gap-3">
+                            <InitialsAvatar first={child.first} last={child.last} size={32} />
+                            <div className="pt-0.5">
+                              <button className="font-semibold text-gray-900 hover:underline text-sm" style={{ color: "#404E3B" }}>
+                                {child.first} {child.last}
+                              </button>
+                              <div className="flex gap-2 text-xs flex-wrap">
+                                <span style={{ color: "#6C8480" }}>({child.relation})</span>
+                                {child.dob && (
+                                  <span style={{ color: "#6C8480" }}>b. {child.dob}</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Info note */}
+      <div className="p-4 rounded-lg border" style={{ backgroundColor: "#f4f7f2", borderColor: "#BAC8B1" }}>
+        <p className="text-sm text-gray-700 italic">Full family tree visualization with cross-cottage relationships coming soon</p>
+      </div>
+    </div>
+  );
+};
 
 const StaffSection = () => (
   <div className="space-y-8">
@@ -1584,6 +1742,7 @@ export default function PinewoodsDirectory() {
 
   const navItems = [
     { id: "cottages", label: "Cottages", icon: Home },
+    { id: "family-trees", label: "Family Trees", icon: BookOpen },
     { id: "staff", label: "Staff & Leadership", icon: Users },
     { id: "dining", label: "Dining Hall", icon: UtensilsCrossed },
     { id: "local", label: "Local Info", icon: Shield },
@@ -1712,6 +1871,16 @@ export default function PinewoodsDirectory() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Family Trees Section */}
+          {activeSection === "family-trees" && !isSearching && (
+            <div>
+              <h2 className="font-serif text-2xl font-bold text-gray-800 mb-6">
+                Family Trees
+              </h2>
+              <FamilyTreeSection />
             </div>
           )}
 
